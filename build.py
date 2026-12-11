@@ -1,7 +1,7 @@
 import csv,json,re,hashlib,collections
 from pathlib import Path
 P=Path(__file__).parent
-GROUPS={'dir en grey':'DIR EN GREY',"la:sadie's":"La:Sadie's",'sukekiyo':'sukekiyo','decays':'DECAYS','die':'DECAYS','seraph':'SERAPH'}
+GROUPS={'dir en grey':'DIR EN GREY',"la:sadie's":"La:Sadie's",'sukekiyo':'sukekiyo','decays':'DECAYS','die':'DECAYS','seraph':'SERAPH','petit brabancon':'Petit Brabancon'}
 def group(s):return GROUPS.get(s.lower().strip(),'その他')
 def clean(s):return re.sub(r'<br\s*/?>',' ',s,flags=re.I).strip()
 def loadmap(name):
