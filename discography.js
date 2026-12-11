@@ -1,9 +1,11 @@
 // Release statistics always use exact recording identity, independent of global version mode.
-let disco=null, discoError=false, releaseId=null, releaseType='', releaseQuery='', releaseFold=true;
+let disco=null, discoError=false, releaseId=null, releaseType='Album', releaseQuery='', releaseFold=true;
 const normDisco=s=>String(s??'').trim().toLowerCase();
 const recordingKey=(a,s,v)=>JSON.stringify([normDisco(a),normDisco(s),normDisco(v)]);
 function recordingCounts(){const all=new Map(),mine=new Map();for(const e of events)for(const p of e.performances)for(const l of p.lines.flatMap(l=>l.members||[l])){if(!l.song)continue;const k=recordingKey(p.group,l.song,l.version);all.set(k,(all.get(k)||0)+1);if(saved.has(e.id))mine.set(k,(mine.get(k)||0)+1);}return {all,mine};}
 function releaseScope(){return (disco?.releases||[]).filter(r=>artist==='全アーティスト'||normDisco(r.Artist)===normDisco(artist));}
+const releaseCategories=['','Album','Mini Album','Single','Others'];
+function releaseCategory(r){return releaseCategories.slice(1,4).find(t=>normDisco(t)===normDisco(r.Type))||'Others';}
 function releaseTracks(r){return disco.tracks.filter(t=>t.ReleaseID===r.ID).sort((a,b)=>Number(a.Disc)-Number(b.Disc)||Number(a.Track)-Number(b.Track));}
 function trackKey(r,t){return t.link?recordingKey(r.Artist,t.link.song,t.link.version):null;}
 function completion(r,c){const ts=releaseTracks(r).filter(t=>!t.excluded);return {total:ts.length,heard:ts.filter(t=>c.mine.has(trackKey(r,t))).length};}
@@ -11,8 +13,24 @@ function progress(r,c){const {total,heard}=completion(r,c),pct=total?100*heard/t
 function dateKey(r){return String(r.Date).trim().split('/').map((s,i)=>s.padStart(i?2:4,'0')).join('-');}
 function releaseCard(r,c){return `<article class="event release-card"><small>${esc(r.Date)} · ${esc(r.Type)} · ${esc(r.Artist)}</small><button class="textlink release-title" data-release="${esc(r.ID)}">${esc(r.Title)}</button>${progress(r,c)}</article>`;}
 function releaseDetail(r,c){let disc=null;return `<button class="fixed-back" data-release-back>← 作品一覧</button><h2>${esc(r.Title)}</h2><p>${esc(r.Artist)} · ${esc(r.Date)} · ${esc(r.Type)}</p>${progress(r,c)}<p class="notice">再録・バージョン違いは個別集計。集計対象外の曲はコンプリート率に含みません。</p>${releaseTracks(r).map(t=>{const k=trackKey(r,t),n=c.all.get(k)||0,m=c.mine.get(k)||0,head=disc!==t.Disc?`<h3>DISC ${esc(t.Disc)}</h3>`:'';disc=t.Disc;return head+`<div class="release-track"><small>${esc(t.Track)}</small><div>${songMarkup(t.Song)}<small class="muted">${t.excluded?'集計対象外 · ':''}${!t.link?'未照合':m?'聴いた楽曲':'未聴'}</small></div><div>${t.link?n+' 回':'—'}<small class="muted">参加 ${t.link?m:'—'} 回</small></div></div>`}).join('')||'<p>収録曲未登録</p>'}`;}
-function renderDisco(keep){$('heading').textContent='DISCOGRAPHY';$('historySort').hidden=true;const rs=releaseScope(),c=recordingCounts(),r=rs.find(r=>r.ID===releaseId);$('summary').innerHTML=`<div class="metrics">${metric(rs.length,'作品数')}${metric(rs.filter(r=>{const x=completion(r,c);return x.total&&x.total===x.heard}).length,'コンプリート作品数')}</div>`;if(!disco){$('controls').innerHTML='';$('content').textContent=discoError?'ディスコグラフィを読み込めません。':'読み込み中…';return;}if(r){$('controls').innerHTML='';$('content').innerHTML=releaseDetail(r,c);return;}if(!keep||!$('releaseSearch')){$('controls').innerHTML=`<input id="releaseSearch" placeholder="作品名・収録曲名検索" value="${esc(releaseQuery)}"><select id="releaseType"><option value="">全作品タイプ</option>${[...new Set(rs.map(r=>r.Type))].map(t=>`<option value="${esc(t)}" ${t===releaseType?'selected':''}>${esc(t)}</option>`).join('')}</select>`;$('releaseSearch').oninput=e=>{releaseQuery=e.target.value;render(true)};$('releaseType').onchange=e=>{releaseType=e.target.value;render()};}const q=normDisco(releaseQuery);$('content').innerHTML=rs.filter(r=>(!releaseType||r.Type===releaseType)&&(!q||normDisco(r.Title).includes(q)||releaseTracks(r).some(t=>normDisco(t.Song).includes(q)))).sort((a,b)=>dateKey(b).localeCompare(dateKey(a))).map(r=>releaseCard(r,c)).join('')||'<p>作品なし</p>';}
+function renderDisco(keep){
+ $('heading').textContent='DISCOGRAPHY';$('historySort').hidden=true;
+ const rs=releaseScope(),c=recordingCounts(),r=rs.find(r=>r.ID===releaseId);
+ $('summary').innerHTML='';
+ if(!disco){$('controls').innerHTML='';$('content').textContent=discoError?'ディスコグラフィを読み込めません。':'読み込み中…';return;}
+ if(r){$('controls').innerHTML='';$('content').innerHTML=releaseDetail(r,c);return;}
+ if(!keep||!$('releaseSearch')){
+  $('controls').innerHTML=`<input id="releaseSearch" placeholder="作品名・収録曲名検索" value="${esc(releaseQuery)}"><div class="release-categories">${releaseCategories.map(t=>`<button type="button" data-release-category="${esc(t)}" aria-pressed="${t===releaseType}" class="${t===releaseType?'active':''}">${esc(t||'全種')}</button>`).join('')}</div>`;
+  const input=$('releaseSearch');let composing=false;
+  const update=()=>{releaseQuery=input.value;render(true)};
+  input.oncompositionstart=()=>{composing=true};input.oncompositionend=()=>{composing=false;update()};input.oninput=e=>{if(!composing&&!e.isComposing)update()};
+  $('controls').querySelectorAll('[data-release-category]').forEach(b=>b.onclick=()=>{releaseType=b.dataset.releaseCategory;render(true)});
+ }
+ $('controls').querySelectorAll('[data-release-category]').forEach(b=>{const active=b.dataset.releaseCategory===releaseType;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+ const q=normDisco(releaseQuery);
+ $('content').innerHTML=rs.filter(r=>(!releaseType||releaseCategory(r)===releaseType)&&(!q||normDisco(r.Title).includes(q)||releaseTracks(r).some(t=>normDisco(t.Song).includes(q)))).sort((a,b)=>dateKey(a).localeCompare(dateKey(b))).map(r=>releaseCard(r,c)).join('')||'<p>作品なし</p>';
+}
 const renderBeforeDisco=render;render=function(keep=false){renderBeforeDisco(keep);if(page==='disco'){renderDisco(keep);return;}if(!disco)return;if(page==='my'&&!detail){const rs=releaseScope(),c=recordingCounts();if(rs.length){const d=document.createElement('details');d.className='detail-fold';d.open=releaseFold;d.innerHTML=`<summary>作品別コンプリート率</summary>${rs.sort((a,b)=>dateKey(b).localeCompare(dateKey(a))).map(r=>releaseCard(r,c)).join('')}`;d.ontoggle=()=>{if(d.isConnected)releaseFold=d.open};$('content').prepend(d);}}if(detail?.type==='song'){const group=artist==='全アーティスト'?detail.key.split(' / ')[0]:artist;const rs=releaseScope().filter(r=>normDisco(r.Artist)===normDisco(group)&&releaseTracks(r).some(t=>t.link&&normDisco((artist==='全アーティスト'?group+' / ':'')+songName(t.link))===normDisco(detail.key)));if(rs.length){const d=document.createElement('details');d.className='detail-fold';d.open=true;d.innerHTML='<summary>収録作品</summary>'+rs.map(r=>`<div class="event"><button class="textlink" data-release="${esc(r.ID)}">${esc(r.Title)}</button> · ${esc(r.Date)}</div>`).join('');$('content').append(d);}}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){releaseId=null;releaseQuery='';releaseType='';}if(b.dataset.release){detail=null;releaseId=b.dataset.release;page='disco';render();window.scrollTo(0,0);}if(b.hasAttribute('data-release-back')){releaseId=null;render();window.scrollTo(0,0);}},true);
-$('artist').addEventListener('change',()=>{releaseId=null;releaseType='';releaseQuery='';},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){releaseId=null;releaseQuery='';releaseType='Album';}if(b.dataset.release){detail=null;releaseId=b.dataset.release;page='disco';render();window.scrollTo(0,0);}if(b.hasAttribute('data-release-back')){releaseId=null;render();window.scrollTo(0,0);}},true);
+$('artist').addEventListener('change',()=>{releaseId=null;releaseType='Album';releaseQuery='';},true);
 fetch('discography.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{disco=d;render()}).catch(()=>{discoError=true;if(page==='disco')render()});
