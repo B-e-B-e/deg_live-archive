@@ -3,7 +3,7 @@ let detail=null;
 const enc=s=>esc(encodeURIComponent(s));
 function entries(es=scope()){return es.flatMap(e=>performances(e).map(p=>({e,p}))).filter(x=>x.p.group!=='その他').sort((a,b)=>a.e.date.localeCompare(b.e.date));}
 function keyFor(p,l){return (artist==='全アーティスト'?p.group+' / ':'')+songName(l)}
-function displaySong(s){let prefix='',name=s;if(artist==='全アーティスト'){let i=name.indexOf(' / ');if(i>=0){prefix=name.slice(0,i+3);name=name.slice(i+3)}}if(!version)return prefix+name;let i=name.lastIndexOf(' / ');return prefix+(i<0?name:name.slice(i+3)||name.slice(0,i))}
+function displaySong(s){let prefix='',name=s;if(artist==='全アーティスト'){let i=name.indexOf(' / ');if(i>=0){prefix=name.slice(0,i+3);name=name.slice(i+3);if(prefix==='DECAYS / '){const es=scope().filter(e=>!e.excluded&&(page!=='my'||saved.has(e.id)));const names=new Set();for(const e of es)for(const p of performances(e))if(p.group==='DECAYS'&&tracksFor(p).some(l=>keyFor(p,l)===s))names.add(p.name||p.group);prefix=([...names].sort().join(' / ')||'DECAYS / Die')+' / ';}}}if(!version)return prefix+name;let i=name.lastIndexOf(' / ');return prefix+(i<0?name:name.slice(i+3)||name.slice(0,i))}
 function songLink(s){return `<button class="textlink" data-song="${enc(s)}">${songMarkup(displaySong(s))}</button>`}
 // Compare calendar dates in UTC, avoiding local time and DST differences.
 function calendarDay(value){const m=String(value??'').match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],t=Date.UTC(y,mo-1,d),v=new Date(t);return v.getUTCFullYear()===y&&v.getUTCMonth()===mo-1&&v.getUTCDate()===d?t/86400000:null;}
