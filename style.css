@@ -21,3 +21,5 @@
 
 .my-event-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 20px}.my-event-controls input{flex:1;min-width:150px}.my-event-controls .year-buttons{width:100%}
 .my-share-dialog{background:#151518;color:#eee;border:1px solid #555;border-radius:8px;width:min(94vw,580px);max-height:90vh;overflow:auto;padding:16px;box-sizing:border-box}.my-share-dialog::backdrop{background:#000b}.my-share-dialog canvas{display:block;width:100%;height:auto;margin-top:12px}.my-share-actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#151518;padding:8px 0}
+
+.my-share-dialog img{display:block;width:100%;height:auto;margin-top:12px;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}.my-share-dialog [data-status]{font-size:.85rem;color:#ccc;margin:8px 0}
