@@ -1,6 +1,0 @@
-v0.3
-song_review.csv / tour_review.csv are suggestions, NOT applied yet.
-Review song/version or canonical columns; clear unwanted suggestions. Keep artist/original unchanged.
-Save UTF-8 CSV. Run python apply_review.py in the full local site folder (requires setlist.csv and build.py).
-Upload regenerated data.json, songs.csv, tours.csv to GitHub. Existing event IDs are unchanged by mappings.
-Do not run suggest.py again after manual edits unless you have backed up review files.
