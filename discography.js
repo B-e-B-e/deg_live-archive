@@ -6,6 +6,21 @@ function recordingCounts(){const all=new Map(),mine=new Map();for(const e of eve
 function releaseScope(){return (disco?.releases||[]).filter(r=>artist==='全アーティスト'||normDisco(r.Artist)===normDisco(artist));}
 const releaseCategories=['','Album','Mini Album','Single','Others'];
 function releaseCategory(r){return releaseCategories.slice(1,4).find(t=>normDisco(t)===normDisco(r.Type))||'Others';}
+// Exact recording identity; one preferred release per recording.
+let preferredReleaseSource=null, preferredReleaseIndex=new Map();
+function preferredRelease(group,l){
+ if(!disco||!l.song)return null;
+ if(preferredReleaseSource!==disco){
+  preferredReleaseIndex=new Map();preferredReleaseSource=disco;
+  const priority=r=>({Album:0,'Mini Album':0,Single:1,Others:2})[releaseCategory(r)];
+  const releases=new Map(disco.releases.map(r=>[r.ID,r]));
+  for(const t of disco.tracks){const r=releases.get(t.ReleaseID);if(!r||!t.link)continue;const k=trackKey(r,t),old=preferredReleaseIndex.get(k);if(!old||priority(r)<priority(old)||(priority(r)===priority(old)&&dateKey(r)<dateKey(old)))preferredReleaseIndex.set(k,r);}
+ }
+ return preferredReleaseIndex.get(recordingKey(group,l.song,l.version))||null;
+}
+function setReleaseLinks(group,l){const rs=new Map();for(const m of l.members||[l]){const r=preferredRelease(group,m);if(r)rs.set(r.ID,r);}return [...rs.values()].map(r=>`<button class="textlink set-release-link" data-release="${esc(r.ID)}">${esc(r.Title)}</button>`).join('');}
+function tourReleaseCounts(list){const counts=new Map();let total=0;for(const {e,p} of list){if(e.excluded)continue;for(const l of p.lines){const seen=new Set();for(const m of l.members||[l]){if(!m.song)continue;const k=recordingKey(p.group,m.song,m.version);if(seen.has(k))continue;seen.add(k);const r=preferredRelease(p.group,m),id=r?.ID??null;const row=counts.get(id)||{r,n:0};row.n++;counts.set(id,row);total++;}}}return {total,rows:[...counts.values()].sort((a,b)=>b.n-a.n||String(a.r?.Title||'').localeCompare(String(b.r?.Title||'')))};}
+function tourReleaseStats(list){if(!disco)return '<h3>収録作品別披露割合</h3><p class="muted">収録作品データ未読込</p>';const {total,rows}=tourReleaseCounts(list);const colors=['#a06b62','#788ca8','#81977b','#b3a078','#8e7d9e','#709a9a','#ad819b','#8790ad'];const color=(r,i)=>r?colors[i%colors.length]:'#666666';return `<h3>収録作品別披露割合</h3><p class="notice">確認済みの延べ演奏回数：${total}回（SE含む・メドレーは構成曲別）</p>${total?`<div class="tour-release-stack">${rows.map(({r,n},i)=>`<span style="width:${100*n/total}%;background:${color(r,i)}" title="${esc(r?.Title||'収録作品不明')}：${n}回"></span>`).join('')}</div>${rows.map(({r,n},i)=>`<div class="rank"><span class="release-swatch" style="background:${color(r,i)}"></span><div>${r?`<button class="textlink" data-release="${esc(r.ID)}">${esc(r.Title)}</button>`:'収録作品不明'}<div class="bar" style="width:${100*n/total}%;background:${color(r,i)}"></div></div><strong>${n} 回（${(100*n/total).toFixed(1)}%）</strong></div>`).join('')}`:'<p>データなし</p>'}`;}
 function releaseTracks(r){return disco.tracks.filter(t=>t.ReleaseID===r.ID).sort((a,b)=>Number(a.Disc)-Number(b.Disc)||Number(a.Track)-Number(b.Track));}
 function trackKey(r,t){return t.link?recordingKey(r.Artist,t.link.song,t.link.version):null;}
 function completion(r,c){const ts=releaseTracks(r).filter(t=>!t.excluded);return {total:ts.length,heard:ts.filter(t=>c.mine.has(trackKey(r,t))).length};}
