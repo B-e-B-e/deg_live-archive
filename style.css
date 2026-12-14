@@ -36,8 +36,16 @@
 .extra-heat{overflow:auto;max-height: min(65vh, 620px);max-height:min(65dvh,620px);isolation:isolate;--heat-song-width:clamp(112px,34vw,240px);--heat-cell-width:48px;--heat-row-height:32px}
 .extra-heat table{table-layout:fixed;width:max-content;border-spacing:0;white-space:nowrap}
 .extra-heat th,.extra-heat td{height:var(--heat-row-height);padding:0 5px;line-height:20px;vertical-align:middle;border-right:2px solid #111215;border-bottom:2px solid #111215}
-.extra-heat th:not(:first-child),.extra-heat td{width:var(--heat-cell-width);min-width:var(--heat-cell-width);max-width:var(--heat-cell-width);font-variant-numeric:tabular-nums}
-.extra-heat th:first-child{width:var(--heat-song-width);min-width:var(--heat-song-width);max-width:var(--heat-song-width);white-space:nowrap;overflow:hidden;background:#17181b;z-index:2}
+.extra-heat th:not(:nth-child(2)),.extra-heat td{width:var(--heat-cell-width);min-width:var(--heat-cell-width);max-width:var(--heat-cell-width);font-variant-numeric:tabular-nums}
+.extra-heat th:nth-child(2){width:var(--heat-song-width);min-width:var(--heat-song-width);max-width:var(--heat-song-width);white-space:nowrap;overflow:hidden;background:#17181b;z-index:2}
 .extra-heat .heat-song{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px;padding:0;border:0}
 .extra-heat thead th{position:sticky;top:0;background:#292b30;z-index:3}
-.extra-heat thead th:first-child{z-index:4;background:#292b30}
+.extra-heat thead th:nth-child(2){z-index:4;background:#292b30}
+
+/* v0.8.3: frozen rank, song and total columns */
+.extra-heat{--heat-rank-width:42px;--heat-total-width:60px;--heat-song-width:clamp(100px,30vw,240px)}
+.extra-heat th,.extra-heat td{box-sizing:border-box}
+.extra-heat th:first-child{position:sticky;left:0;width:var(--heat-rank-width);min-width:var(--heat-rank-width);max-width:var(--heat-rank-width);background:#17181b;text-align:center;z-index:2}
+.extra-heat th:nth-child(2){position:sticky;left:var(--heat-rank-width);text-align:left}
+.extra-heat th:last-child,.extra-heat td.heat-total{position:sticky;right:0;width:var(--heat-total-width);min-width:var(--heat-total-width);max-width:var(--heat-total-width);background:#292b30;font-weight:bold;z-index:2}
+.extra-heat thead th:first-child,.extra-heat thead th:nth-child(2),.extra-heat thead th:last-child{top:0;z-index:4;background:#292b30}
