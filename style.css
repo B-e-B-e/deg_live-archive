@@ -30,3 +30,4 @@
 #controls:has(> #myShare)>#file{display:none}
 @media(max-width:550px){#controls:has(> #myShare)>button:is(#export,#import,#myShare){font-size:clamp(11px,3.2vw,14px)}}
 .extra-heat{overflow-x:auto;max-width:100%;margin:12px 0}.extra-heat table{border-collapse:separate;border-spacing:3px;font-size:12px;white-space:nowrap}.extra-heat td,.extra-heat th{padding:5px;text-align:center;min-width:36px}.extra-heat th:first-child{position:sticky;left:0;background:#17181b;text-align:left;max-width:180px;white-space:normal;z-index:1}.extra-heat th button{font-size:12px;text-align:left}.extra-today{margin-bottom:24px}.extra-today h2{font-size:20px}
+.heat-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.heat-toggle button{width:100%}.extra-today>summary{font-weight:bold;cursor:pointer}.extra-today>summary small{margin-left:8px}
