@@ -31,3 +31,13 @@
 @media(max-width:550px){#controls:has(> #myShare)>button:is(#export,#import,#myShare){font-size:clamp(11px,3.2vw,14px)}}
 .extra-heat{overflow-x:auto;max-width:100%;margin:12px 0}.extra-heat table{border-collapse:separate;border-spacing:3px;font-size:12px;white-space:nowrap}.extra-heat td,.extra-heat th{padding:5px;text-align:center;min-width:36px}.extra-heat th:first-child{position:sticky;left:0;background:#17181b;text-align:left;max-width:180px;white-space:normal;z-index:1}.extra-heat th button{font-size:12px;text-align:left}.extra-today{margin-bottom:24px}.extra-today h2{font-size:20px}
 .heat-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.heat-toggle button{width:100%}.extra-today>summary{font-weight:bold;cursor:pointer}.extra-today>summary small{margin-left:8px}
+
+/* v0.8.2: frozen heatmap axes and uniform cells */
+.extra-heat{overflow:auto;max-height: min(65vh, 620px);max-height:min(65dvh,620px);isolation:isolate;--heat-song-width:clamp(112px,34vw,240px);--heat-cell-width:48px;--heat-row-height:32px}
+.extra-heat table{table-layout:fixed;width:max-content;border-spacing:0;white-space:nowrap}
+.extra-heat th,.extra-heat td{height:var(--heat-row-height);padding:0 5px;line-height:20px;vertical-align:middle;border-right:2px solid #111215;border-bottom:2px solid #111215}
+.extra-heat th:not(:first-child),.extra-heat td{width:var(--heat-cell-width);min-width:var(--heat-cell-width);max-width:var(--heat-cell-width);font-variant-numeric:tabular-nums}
+.extra-heat th:first-child{width:var(--heat-song-width);min-width:var(--heat-song-width);max-width:var(--heat-song-width);white-space:nowrap;overflow:hidden;background:#17181b;z-index:2}
+.extra-heat .heat-song{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px;padding:0;border:0}
+.extra-heat thead th{position:sticky;top:0;background:#292b30;z-index:3}
+.extra-heat thead th:first-child{z-index:4;background:#292b30}
